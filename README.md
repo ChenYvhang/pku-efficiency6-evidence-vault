@@ -1,43 +1,28 @@
-# evidence-vault：带版本和行号引用的科研资料库问答 Skill
+# 证据手册 14
 
-北大接招学术效率赛第六期，「带版本和段落引用的科研知识库问答」一题（The Playground，`challenge-80dd5ddc`）的参赛作品。
+面向科研档案的可复核问答 Skill。保留原件、版本依据、逐题引用和复算记录。没有授权、文字不可读或证据不足时，分别记录原因。适用于能够执行本地 Python 的 Agent。
 
-它处理这样一类工单：给定一批只读资料、几份管理依据（登记表、更正单、别名表、换版通知）和一组问题，整理出哪些文件可以当证据，逐题作答，每个论断给出文件、版本、行号和逐字原文；没有依据的如实说没有并写明查过什么；最后交出别人不用本工具也能复核的记录。
+**本次参赛作品完整目录为 [evidence-vault](evidence-vault/)**。安装时只取这个子目录。根目录中旧版文件保留以方便追溯，[此前发布版本](https://github.com/ChenYvhang/pku-efficiency6-evidence-vault/tree/5c2ad90555c7139b7f40a2872e314976fcd86b0c)可按提交记录查看。
 
-## 文件
+[使用与效果](evidence-vault/SUBMISSION.md)　[Skill 入口](evidence-vault/SKILL.md)　[复现两张公开工单](review/README.md)　[下载离线交互演示](review/demo.html)
 
-| 文件 | 用途 |
-|---|---|
-| [SKILL.md](SKILL.md) | Skill 入口：三个动作、脚本模板、接口、判断规则 |
-| [kb.py](kb.py) | 引用层：登记、引用定位、未采用的证据、检索记录、引用核对、证据包 |
-| [vault.py](vault.py) | 引擎：盘点、压缩包成员、编码识别、摘要比对、带回读校验的复制 |
-| [REFERENCE.md](REFERENCE.md) | 命令行、引用规则、证据包字段、异常处置表、限制、维护 |
-| [SUBMISSION.md](SUBMISSION.md) | 作品说明：好任务、好作品、好效果，含与基础 Agent 的对照数据和局限 |
-| [benchmark/](benchmark) | 一套可复用的小题集：造题脚本、金标准、评分器、评分表、自检 |
-| [examples/kbqa-mini/run.py](examples/kbqa-mini/run.py) | 用接口解这套题的完整脚本 |
-| [tests/](tests) | 回归测试 |
+## 一次科研复核
 
-Python 3.9 及以上，只用标准库，不联网，无需安装。
+Palmer 企鹅数据的第 4 行和第 188 行都有编号 N2A1。两条记录属于不同调查。把编号当成跨季唯一键，会在 2007 至 2008 年的 224 条记录中少算 78 条。在 [原始与整理表](https://allisonhorst.github.io/palmerpenguins/) 中核对年份和体重，再用复合键计算。离线演示还可以调整每组最低样本量，观察哪些组退出以及均值如何变化。将 review/demo.html 下载后用浏览器打开即可。
 
-## 试一下
+## 离线自检
 
 ```sh
-python3 benchmark/make_case.py /tmp/kbqa                       # 生成小题集：/tmp/kbqa/input 和金标准 gold.json
-python3 examples/kbqa-mini/run.py /tmp/kbqa/input /tmp/kbqa/out /tmp/kbqa/work
-python3 /tmp/kbqa/out/_vault/verify.py --input /tmp/kbqa/input  # 不依赖本工具的独立复核
-python3 benchmark/grade.py /tmp/kbqa /tmp/kbqa/out             # 按评分表打分
-python3 tests/kb_test.py && python3 tests/guard_test.py
-python3 benchmark/run_benchmark.py                             # 参考解和六个错误变体的分数
+cd evidence-vault
+python3 -B benchmark/run_benchmark.py
+python3 -B tests/records_test.py
+python3 -B tests/replicate_test.py
 ```
 
-小题集是合成材料，输出是示例，不是比赛正式案例的结果。
+平台安装至 /skills/weekly-skill。输入只读，默认 /input，工作目录 /app/work，交付目录 /app/output。常规功能仅依赖标准库，提取 PDF 文字需 pdftotext 或 pypdf。示例基准完全在临时目录执行。
 
-## 作为 Skill 使用
+## 本地验证范围
 
-把本目录放到 Agent 的 Skill 目录下（比赛环境是 `/skills/weekly-skill`），Agent 读 `SKILL.md` 后按三个动作执行：先运行 `kb.py init`，再按模板写一个脚本，最后看 `finish` 打印的核对结果并给出最终回复。
+每组独立执行两张真实数据工单各两次。首次联合通过率均为 48/48，V14 全程输出减少 32.4%，沙箱调用减少 24%。在四份 V14 首次交付上逐项修改答案并更新文件摘要，原始数据复算识别出 44/44 次修改。该实验只检查给定改动，不代表评测平台成绩。[逐次结果](review/scores.csv)和[适用边界](review/protocol.md)可供复查。
 
-## 说明
-
-- 对照数据、适用范围和已知局限见 [SUBMISSION.md](SUBMISSION.md)。本地对照里没有测出答案正确性上的增益；在评测用的 deepseek-flash 上测出的是模型请求数、耗时和输出 token 约减半，且交付可独立复核。
-- 平台成绩以比赛平台公布的为准，本仓库不自报分数。
-- MIT 许可证，见 [LICENSE](LICENSE)。
+工具采用 [MIT](evidence-vault/LICENSE.txt) 许可，研究档案的来源及许可另见 [SOURCES](review/SOURCES.md)。
