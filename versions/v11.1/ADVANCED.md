@@ -1,0 +1,4 @@
+- v.rows(v.path(id),sheet="表名",header=["列名"]) 读 Excel 可见静态值。行 r 按列取值，r.refs("列名") 含表头和 cell 地址。Word 按正文非空段。ZIP 用 包.zip!/成员。
+- b=t.latest(["键"],"修次",drop={"状态":"撤回"}) 按整数或日期取最高版再排撤回。b.kept、dropped、prior 为行列表，conflicts 为并列组。按时段和范围判版查 v.decide。
+- v=Desk() 后手工 v.catalog(已勘误的行,编号到状态字典,aliases=别名对子列表)，现行用 current，历史引文用 v.refs(id,行号,historical=True)。v.recover(完整摘要,目标) 成功后按需 v.allow(返回值["src"],断链号)。
+- 附件 v.write(路径,对象)。不同答案契约改用 v.plan 和 v.finish，可选 index=索引,log="ops.jsonl"。函数签名用 python3 -B /skills/weekly-skill/kb.py api 函数名 查询。
